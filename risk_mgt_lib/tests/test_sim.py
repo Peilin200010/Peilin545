@@ -13,12 +13,12 @@ def test_conduct_pca():
     data = np.array([[1., 0.9, 0.9],
                      [0.9, 1., 0.9],
                      [0.9, 0.9, 1.]])
-    expected1 = np.array([2.8, 0.1, 0.1])
-    expected2 = np.array([[0.57735027, -0.21768015,  0.78694474],
-                          [0.57735027,  0.79035421, -0.20495583],
-                          [0.57735027, -0.57267406, -0.58198891]])
-    expected3 = [2.8/3, 2.9/3, 1.]
-    result = sim.PCA.conduct_pca(data)
-    assert np.isclose(result[0], expected1).all() and \
-           np.isclose(result[1], expected2).all() and \
-           np.isclose(result[2], expected3).all()
+    expected_values = np.array([2.8, 0.1, 0.1])
+    expected_explained = [2.8/3, 2.9/3, 1.]
+    values, vectors, explained = sim.PCA.conduct_pca(data)
+    np.testing.assert_allclose(values, expected_values)
+    np.testing.assert_allclose(explained, expected_explained)
+    # Signs and bases within repeated eigenspaces are not unique.
+    np.testing.assert_allclose(vectors.T @ vectors, np.eye(3), atol=1e-12)
+    np.testing.assert_allclose(data @ vectors, vectors * values, atol=1e-12)
+    np.testing.assert_allclose(vectors @ np.diag(values) @ vectors.T, data)

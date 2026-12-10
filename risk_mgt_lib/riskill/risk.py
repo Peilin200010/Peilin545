@@ -138,9 +138,9 @@ class BySim:
             raise ValueError("process returns for one asset at a time")
         returns.index = pd.DatetimeIndex(returns.index).to_period('D')
         result = sm.tsa.AutoReg(returns, lags=1).fit()
-        ret_t_1 = returns[-1]
-        m = result.params[0]
-        beta = result.params[1]
+        ret_t_1 = returns.iloc[-1]
+        m = result.params.iloc[0]
+        beta = result.params.iloc[1]
         er_scale = math.sqrt(result.sigma2)
 
         sim_times = 1_000_000

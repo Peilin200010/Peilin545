@@ -33,4 +33,4 @@ def test_pop_cor_ew_var():
 def test_pop_ew_cor_var():
     df = pd.DataFrame({'x': [1, 2, 3], 'y': [6, 5, 4]})
     expected = np.array([[2 / 3.0, -2 / 3.0], [-2 / 3.0, 2 / 3.0]])
-    assert (cvm.pop_ew_cor_var(df, 0.5) == expected).all()
+    np.testing.assert_allclose(cvm.pop_ew_cor_var(df, 0.5), expected)

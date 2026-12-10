@@ -104,7 +104,7 @@ def find_iv(call:bool, underlying, strike, ttm, rf, b, option_price, N=None,
         def equation(iv):
             return gbsm(call, underlying, strike, ttm, rf, b, iv) - option_price
     sol = fsolve(equation, guess)
-    return float(sol)
+    return float(sol[0])
 
 
 class Greeks:

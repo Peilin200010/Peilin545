@@ -14,16 +14,21 @@ def pop_weights(w: np.ndarray, lamda: float) -> np.ndarray:
 def pop_ew_cov(data: pd.DataFrame, lamda: float) -> np.ndarray:
     w = np.zeros(data.shape[0])
     w = pop_weights(w, lamda)
-    for col in data.columns:
-        data[col] = data[col] - data[col].mean()
+    data = data - data.mean()
     result = np.array(data.multiply(w, axis=0).T@data)
     return result
+
+
+def pop_cov(data: pd.DataFrame) -> np.ndarray:
+    """Return population covariance (divisor N) without modifying the input."""
+    centered = data - data.mean()
+    return np.array(centered.T @ centered) / data.shape[0]
 
 
 def pop_cor_ew_var(data: pd.DataFrame, lamda: float) -> np.ndarray:
     ew_cov = pop_ew_cov(data, lamda)
     ew_std_div = np.diag(np.sqrt(np.diagonal(ew_cov)))
-    cov = np.array(data.cov())
+    cov = pop_cov(data)
     std_div1 = np.diag(np.sqrt(np.diagonal(cov))**(-1))
     cor = std_div1 @ cov @ std_div1
     cor_ew_var = ew_std_div @ cor @ ew_std_div
@@ -31,7 +36,7 @@ def pop_cor_ew_var(data: pd.DataFrame, lamda: float) -> np.ndarray:
 
 
 def pop_ew_cor_var(data: pd.DataFrame, lamda: float) -> np.ndarray:
-    cov = np.array(data.cov())
+    cov = pop_cov(data)
     std_div = np.diag(np.sqrt(np.diagonal(cov)))
     ew_cov = pop_ew_cov(data, lamda)
     d1 = np.diag(np.sqrt(np.diagonal(ew_cov)) ** (-1))
